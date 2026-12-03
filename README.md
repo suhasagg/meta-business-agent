@@ -1926,3 +1926,107 @@ customer event
 
 The model supplies adaptive reasoning. The surrounding distributed system supplies correctness, security, durability,
 enterprise integration and operational trust.
+
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Business messaging and commerce.** The existing platform already documents channel ingress, identity, LangGraph, Customer360, commerce, support, critic and handoff. Add approved Meta channel adapters rather than redesign the core.
+
+All diagrams are independent proposed adaptations. They do not assert live Meta integrations, official affiliation, internal Meta architecture or measured outcomes. Confirm API version, app review, permissions and platform terms before any implementation.
+
+### 01. Omnichannel ingress
+
+![meta-business-agent: Omnichannel ingress](docs/graphics/meta-facebook/01-omnichannel-ingress.svg)
+
+**Concept and step-by-step workflow:** Validate the provider request before acknowledging it; normalize message ID, channel, business identity and timestamp. Deduplicate deliveries and partition work by conversation.
+
+**Diagram reading guide:** WhatsApp webhook → Verified event; Messenger webhook → Verified event; Instagram webhook → Verified event; Verified event → Conversation queue. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Use existing channel ingress and tenant resolver; add versioned channel-specific webhook validation, account mapping and durable event inbox.
+
+**Expected outputs, failure handling and validation:** Replayed event yields one workflow; invalid signature or unmapped business account is rejected.
+
+### 02. Conversation capability routing
+
+![meta-business-agent: Conversation capability routing](docs/graphics/meta-facebook/02-conversation-capability-routing.svg)
+
+**Concept and step-by-step workflow:** Resolve permitted customer context and intent, dispatch only necessary specialists, join the required outputs and validate their evidence before responding.
+
+**Diagram reading guide:** Customer request → Customer360; Customer request → Knowledge RAG; Customer request → Commerce; Customer request → Support; Customer360 → Critic and response; Knowledge RAG → Critic and response; Commerce → Critic and response; Support → Critic and response. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse LangGraph planner and specialist agents; introduce channel constraints in typed state and a fan-in barrier for independent tasks where needed.
+
+**Expected outputs, failure handling and validation:** No unsupported stock, order or policy claim; missing required branch triggers clarification or handoff.
+
+### 03. Click-to-message context
+
+![meta-business-agent: Click-to-message context](docs/graphics/meta-facebook/03-click-to-message-context.svg)
+
+**Concept and step-by-step workflow:** Preserve referral metadata if present and authorized, relate it to the business conversation and catalog/lead case, and report aggregate outcomes separately.
+
+**Diagram reading guide:** Ad reference → Conversation; Conversation → Business account; Conversation → Catalog item; Conversation → Lead case; Lead case → Approved outcome. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Extend the existing CRM/commerce gateway with a referral mapping and source provenance; do not reconstruct identity across ad impressions.
+
+**Expected outputs, failure handling and validation:** Missing referral remains unknown; no claim of deterministic attribution or access to private ad data.
+
+### 04. Catalog sales and support
+
+![meta-business-agent: Catalog sales and support](docs/graphics/meta-facebook/04-catalog-sales-and-support.svg)
+
+**Concept and step-by-step workflow:** Retrieve candidate SKUs, verify authoritative inventory and price, check support policy and prepare a response. Order creation is separate from recommendation.
+
+**Diagram reading guide:** Product intent → Catalog lookup → Verify price and stock → Policy check → Reviewed reply. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse commerce, recommendation and knowledge agents; add approved catalog read adapter with explicit merchant SKU mapping.
+
+**Expected outputs, failure handling and validation:** Stale prices and unknown inventory are refused; no order is created merely by message intent.
+
+### 05. Human takeover
+
+![meta-business-agent: Human takeover](docs/graphics/meta-facebook/05-human-takeover.svg)
+
+**Concept and step-by-step workflow:** Detect unresolved intent, policy uncertainty or user request for a human. Suspend automated outbound messages while an operator owns the conversation; resume only on explicit transition.
+
+**Diagram reading guide:** AI handling → Escalation trigger → Handoff requested → Human owns thread → Explicit return. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse handoff and critic; add durable ownership state, channel delivery correlation and race-safe transition checks.
+
+**Expected outputs, failure handling and validation:** Concurrent replies cannot bypass ownership; duplicate handoff and late callbacks are idempotent.
+
+### 06. Message delivery guardrails
+
+![meta-business-agent: Message delivery guardrails](docs/graphics/meta-facebook/06-message-delivery-guardrails.svg)
+
+**Concept and step-by-step workflow:** Bind draft to recipient, business account and current conversation state. Validate applicable template/window restrictions before sending and reconcile asynchronous status.
+
+**Diagram reading guide:** Draft response → Channel policy check → Approval if needed → Outbox → Delivery status. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Use existing policy, approval and channel adapters; implement transactional outbox and provider message ID reconciliation before enabling sending.
+
+**Expected outputs, failure handling and validation:** On uncertain send outcome reconcile rather than blindly retry; no unsolicited messaging or secret logging.
+
+### 07. Business outcome evaluation
+
+![meta-business-agent: Business outcome evaluation](docs/graphics/meta-facebook/07-business-outcome-evaluation.svg)
+
+**Concept and step-by-step workflow:** Evaluate conversation traces separately from business outcomes. Use synthetic customer intents and explicit expected tool calls; aggregate metrics only after source definitions align.
+
+**Diagram reading guide:** Independent evaluation dimensions: Grounded answer; Catalog accuracy; Handoff quality; Delivery idempotency; Policy refusal; Aggregate conversion. No measured values are implied.
+
+**How to adapt the current repository:** Reuse critic/verifier and measurement concepts; extend tests with mock webhook, catalog and status payloads.
+
+**Expected outputs, failure handling and validation:** Release gate requires safe refusal, citation accuracy, zero duplicate side effects in fixtures; no actual conversion lift claimed.
+
+### 08. Tenant and channel isolation
+
+![meta-business-agent: Tenant and channel isolation](docs/graphics/meta-facebook/08-tenant-and-channel-isolation.svg)
+
+**Concept and step-by-step workflow:** Map each authorized channel account to one tenant and constrain capabilities by granted permission. Audit routing and outbound decisions without storing tokens.
+
+**Diagram reading guide:** Business tenant → Page account; Business tenant → Instagram account; Business tenant → WhatsApp account; Business tenant → Scoped credentials; Scoped credentials → Audit record. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Use tenant resolver and capability gateway; add per-channel token vault and revocation-aware access checks.
+
+**Expected outputs, failure handling and validation:** Cross-tenant event and revoked credential fail closed; no live access or Meta affiliation claimed.
+
+Official references: [Meta developer documentation](https://developers.facebook.com/docs/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [Marketing API](https://developers.facebook.com/docs/marketing-api/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
